@@ -53,7 +53,8 @@
   .bar{ display:flex; background:#000; height:20px; margin:18px 0 16px; }
   .bar a, .bar a:visited{ flex:1; color:#fff; font:bold 12px/20px var(--arial); padding-left:6px; text-decoration:none; border-left:2px solid #fff; white-space:nowrap; overflow:hidden; }
   .bar a:first-child{ border-left:none; }
-  .bar a:hover{ background:#333; }
+  .bar button{ flex:1; margin:0; padding:0 0 0 6px; border:0; border-left:2px solid #fff; border-radius:0; background:none; color:#fff; font:bold 12px/20px var(--arial); text-align:left; white-space:nowrap; overflow:hidden; cursor:pointer; }
+  .bar a:hover, .bar button:hover{ background:#333; }
 
   /* ---------- two columns ---------- */
   .cols{ display:flex; gap:10px; align-items:flex-start; }
@@ -91,16 +92,20 @@
 
   /* ---------- footer ---------- */
   footer{ text-align:center; margin:40px 10px 30px; }
-  .foot-main{ font-size:13px; margin:0 0 12px; }
-  .foot-small{ font-size:10px; margin:0 0 14px; }
-  .disclaimer{ font:10px var(--courier); color:var(--gray); margin:0; }
+  .foot-main{ font-size:13px; margin:0; }
+
+  /* ---------- larger screens: same look as 125% browser zoom ---------- */
+  @media (min-width:751px){
+    .page{ zoom:1.25; }
+    .banner{ height:175px; background-size:100% max(175px, min(350px, 26.8vw)); }
+  }
 
   /* ---------- small screens ---------- */
   @media (max-width:600px){
     .page{ padding:0 16px; }
     .masthead{ padding:0; }
     .logo-text{ font-size:22px; }
-    .bar a, .bar a:visited{ font-size:10px; padding-left:4px; }
+    .bar a, .bar a:visited, .bar button{ font-size:10px; padding-left:4px; }
     .cols{ flex-direction:column-reverse; }
     .main, .side{ width:100%; }
     .main-body{ padding-left:0; }
@@ -125,6 +130,7 @@
     <a href="resume.pdf">Resume</a>
     <a href="https://scholar.google.com/citations?user=5l8yCAcAAAAJ&hl=en">Google Scholar</a>
     <a href="https://github.com/ttpierson">GitHub</a>
+    <button type="button" id="copy-email" data-email="tpierson@andrew.cmu.edu" title="Copy tpierson@andrew.cmu.edu" aria-live="polite">Email</button>
   </nav>
 
   <div class="cols">
@@ -146,7 +152,6 @@
           <p>I'm currently researching at Los Alamos National Laboratory on ML methods and agent scaffolds in hyperspectral satellite data. I'm also working on a SPAR project to build robot benchmarks with Robocurve (YC S26)</p>
           <p>I am deferring grad school at Carnegie Mellon University because I want to work on AI and robot safety. I think that the time window for international colaboration on AI security is short.
           <p>I grew up in Albuquerque and finished my undergrad degree at New Mexico Tech. I built the <a href="https://spie.org/spie-smart-structures-and-materials-nondestructive-evaluation/presentation/Structural-health-monitoring-payload-for-the-MISSE-platform-on-the/13951-13">first piezoelectric wafer testing experiment in space</a>, which flew on the <a href="https://www.nasa.gov/materials-international-space-station-experiment-x-misse-x/">MISSE platform</a> of the International Space Station this year. I also organized and led a team to win <a href="https://hulc.nianet.org/">$10k in funding for a NASA competition</a> to build an optical damage detection sensor. I've worked with <b>AFRL, SNL, and NASA</b> for intern/Co-Op positions during school. I was a part of the first Cambridge AI hardware security cohort in the UK.</p>
-          <p class="more"><a href="https://www.linkedin.com/in/tpierson741/">LinkedIn</a> <a href="https://github.com/ttpierson">GitHub</a> <a href="https://scholar.google.com/citations?user=5l8yCAcAAAAJ&hl=en">Google Scholar</a></p>
         </section>
       </div>
 
@@ -208,20 +213,34 @@
   <!-- ============ FOOTER ============ -->
   <footer id="contact">
     <p class="foot-main">
-      <a href="mailto:tpierson@andrew.cmu.edu">tpierson@andrew.cmu.edu</a> &bull;
       <a href="https://www.linkedin.com/in/tpierson741/">LinkedIn</a> &bull;
       <a href="https://github.com/ttpierson">GitHub</a> &bull;
-      <a href="resume.pdf">Resume (PDF)</a>
+      <a href="resume.pdf">Resume (PDF)</a> &bull;
+      <a href="https://scholar.google.com/citations?user=5l8yCAcAAAAJ&hl=en">Google Scholar</a>
     </p>
-    <p class="foot-small">
-      <a href="#top">Home</a> &bull; <a href="#about">About</a> &bull; <a href="#log">Updates</a> &bull; <a href="https://scholar.google.com/citations?user=5l8yCAcAAAAJ&hl=en">Google Scholar</a> &bull; <a href="mailto:tpierson@andrew.cmu.edu">Contact</a>
-    </p>
-    <p class="disclaimer">I am always open to new projects or meeting new people, so feel free to reach out to me!<br>Thomas Pierson</p>
   </footer>
 
 </div>
 
 <script>
+/* Email tab: copy the address to the clipboard instead of opening a mail app. */
+(function(){
+  const btn = document.getElementById('copy-email');
+  const label = btn.textContent;
+  let timer;
+  btn.addEventListener('click', async function(){
+    try{
+      await navigator.clipboard.writeText(btn.dataset.email);
+    }catch(e){
+      window.prompt('Copy my email address:', btn.dataset.email);
+      return;
+    }
+    btn.textContent = 'Copied!';
+    clearTimeout(timer);
+    timer = setTimeout(function(){ btn.textContent = label; }, 1500);
+  });
+})();
+
 /* Synced multi-view video: all renderings play together (hidden ones stay
    time-locked to the visible one), so switching is just a visibility swap. */
 (function(){
